@@ -1,19 +1,21 @@
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class HashMap<K, V> {
     private List<Pair<K, V>>[] values = new List[10];
-    int valuesStored = 0;
+    private int valuesStored = 0;
 
     public void add(K key, V value) {
         int hashValue = getHashValue(key);
 
         var list = getListFromIndex(hashValue);
-        int index = getKeyListIndex(key, list);
+        int index = getKeyInListIndex(key, list);
 
         if (index < 0) {
             var pair = new Pair<>(key, value);
             list.add(pair);
+            values[hashValue] = list;
             valuesStored++;
         } else {
             list.get(index).setValue(value);
@@ -28,9 +30,13 @@ public class HashMap<K, V> {
         int hashValue = getHashValue(key);
 
         var list = getListFromIndex(hashValue);
-        int index = getKeyListIndex(key, list);
+        int index = getKeyInListIndex(key, list);
 
         return list.get(index).getValue();
+    }
+
+    public int size() {
+        return valuesStored;
     }
 
     private void grow() {
@@ -53,7 +59,7 @@ public class HashMap<K, V> {
                 int hashValue = key.hashCode() % newLength;
 
                 var list = getListFromIndex(hashValue);
-                int index = getKeyListIndex(key, list);
+                int index = getKeyInListIndex(key, list);
                 if (index < 0) {
                     var newPair = new Pair<K, V>(key, pair.getValue());
                     list.add(newPair);
@@ -67,7 +73,7 @@ public class HashMap<K, V> {
     }
 
     private int getHashValue(K key) {
-        return key.hashCode() % values.length;
+        return Math.abs(key.hashCode() % values.length);
     }
 
     private List<Pair<K, V>> getListFromIndex(int index) {
@@ -84,7 +90,7 @@ public class HashMap<K, V> {
         return list;
     }
 
-    private int getKeyListIndex(K key, List<Pair<K, V>> list) {
+    private int getKeyInListIndex(K key, List<Pair<K, V>> list) {
         for (int i = 0; i < list.size(); i++) {
             if (list.get(i) != null && list.get(i).getKey().equals(key)) {
                 return i;
@@ -92,5 +98,10 @@ public class HashMap<K, V> {
         }
 
         return -1;
+    }
+
+    @Override
+    public String toString() {
+        return Arrays.toString(values);
     }
 }
