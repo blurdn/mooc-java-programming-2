@@ -10,7 +10,7 @@ public class HashMap<K, V> {
         int hashValue = getHashValue(key);
 
         var list = getListFromIndex(hashValue);
-        int index = getKeyInListIndex(key, list);
+        int index = getKeyIndexInList(key, list);
 
         if (index < 0) {
             var pair = new Pair<>(key, value);
@@ -30,9 +30,30 @@ public class HashMap<K, V> {
         int hashValue = getHashValue(key);
 
         var list = getListFromIndex(hashValue);
-        int index = getKeyInListIndex(key, list);
+        int index = getKeyIndexInList(key, list);
+
+        if (index < 0) {
+            return null;
+        }
 
         return list.get(index).getValue();
+    }
+
+    public V remove(K key) {
+        int hashValue = getHashValue(key);
+
+        var list = getListFromIndex(hashValue);
+        int keyIndex = getKeyIndexInList(key, list);
+
+        if (keyIndex < 0) {
+            return null;
+        }
+
+        V returnValue = list.get(keyIndex).getValue();
+        list.remove(keyIndex);
+        valuesStored--;
+
+        return returnValue;
     }
 
     public int size() {
@@ -59,7 +80,7 @@ public class HashMap<K, V> {
                 int hashValue = key.hashCode() % newLength;
 
                 var list = getListFromIndex(hashValue);
-                int index = getKeyInListIndex(key, list);
+                int index = getKeyIndexInList(key, list);
                 if (index < 0) {
                     var newPair = new Pair<K, V>(key, pair.getValue());
                     list.add(newPair);
@@ -90,7 +111,7 @@ public class HashMap<K, V> {
         return list;
     }
 
-    private int getKeyInListIndex(K key, List<Pair<K, V>> list) {
+    private int getKeyIndexInList(K key, List<Pair<K, V>> list) {
         for (int i = 0; i < list.size(); i++) {
             if (list.get(i) != null && list.get(i).getKey().equals(key)) {
                 return i;
