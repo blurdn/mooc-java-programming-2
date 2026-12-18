@@ -9,7 +9,7 @@ public class HashMap<K, V> {
     public void add(K key, V value) {
         int hashValue = getHashValue(key);
 
-        var list = getListFromIndex(hashValue);
+        var list = getListFromIndex(hashValue, values);
         int index = getKeyIndexInList(key, list);
 
         if (index < 0) {
@@ -29,7 +29,7 @@ public class HashMap<K, V> {
     public V get(K key) {
         int hashValue = getHashValue(key);
 
-        var list = getListFromIndex(hashValue);
+        var list = getListFromIndex(hashValue, values);
         int index = getKeyIndexInList(key, list);
 
         if (index < 0) {
@@ -42,7 +42,7 @@ public class HashMap<K, V> {
     public V remove(K key) {
         int hashValue = getHashValue(key);
 
-        var list = getListFromIndex(hashValue);
+        var list = getListFromIndex(hashValue, values);
         int keyIndex = getKeyIndexInList(key, list);
 
         if (keyIndex < 0) {
@@ -61,8 +61,6 @@ public class HashMap<K, V> {
     }
 
     private void grow() {
-        // this code sucks but I'm really tired rn
-        // TODO: fix this mess
         int newLength = values.length * 2;
 
         List<Pair<K, V>>[] newValues = new List[newLength];
@@ -77,16 +75,12 @@ public class HashMap<K, V> {
                 }
 
                 K key = pair.getKey();
-                int hashValue = key.hashCode() % newLength;
+                int hashValue = Math.abs(key.hashCode() % newLength);
+                var list = getListFromIndex(hashValue, newValues);
 
-                var list = getListFromIndex(hashValue);
-                int index = getKeyIndexInList(key, list);
-                if (index < 0) {
-                    var newPair = new Pair<K, V>(key, pair.getValue());
-                    list.add(newPair);
-                } else {
-                    list.get(index).setValue(pair.getValue()); // useless
-                }
+                var newPair = new Pair<K, V>(key, pair.getValue());
+                list.add(newPair);
+                newValues[hashValue] = list;
             }
         }
 
@@ -97,12 +91,12 @@ public class HashMap<K, V> {
         return Math.abs(key.hashCode() % values.length);
     }
 
-    private List<Pair<K, V>> getListFromIndex(int index) {
-        if (index >= values.length) {
+    private List<Pair<K, V>> getListFromIndex(int index, List<Pair<K, V>>[] array) {
+        if (index >= array.length) {
             throw new ArrayIndexOutOfBoundsException("Index " + index + " is out of bounds.");
         }
 
-        var list = values[index];
+        var list = array[index];
 
         if (list == null) {
             list = new ArrayList<>();
